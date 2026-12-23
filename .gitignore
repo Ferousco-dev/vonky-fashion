@@ -1,0 +1,4 @@
+.DS_Store
+
+# The built browser app (made by api/scripts/web.sh)
+api/site/app/

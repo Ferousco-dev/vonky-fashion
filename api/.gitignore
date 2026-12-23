@@ -1,0 +1,6 @@
+.wrangler/
+.wrangler-test-*/
+.dev-token
+.dev.vars
+node_modules/
+.dev-account
