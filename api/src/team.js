@@ -1,6 +1,6 @@
 import { body } from './accounts.js';
 import { fail, ok } from './http.js';
-import { allPerms } from './perms.js';
+import { allPerms, tidyPerms } from './perms.js';
 
 const adminOnly = () => fail(403, 'not_allowed', 'Only the team admin can do this.');
 const notFound = () => fail(404, 'not_found', 'That person is not in this team.');
@@ -17,7 +17,7 @@ export async function listTeam(_request, env, session) {
   return ok({
     people: results.map((p) => ({
       ...p,
-      perms: p.role === 'admin' ? allPerms : p.perms.split(',').filter((x) => allPerms.includes(x)),
+      perms: p.role === 'admin' ? allPerms : tidyPerms(p.perms.split(',')),
     })),
   });
 }
@@ -68,7 +68,7 @@ export async function setPerms(request, env, session) {
   const done = await env.DB.prepare(
     "UPDATE members SET perms = ?3 WHERE workspace_id = ?1 AND user_id = ?2 AND role = 'worker'",
   )
-    .bind(session.workspace_id, value.user_id, [...new Set(perms)].join(','))
+    .bind(session.workspace_id, value.user_id, tidyPerms(perms).join(','))
     .run();
   return done.meta.changes === 1 ? listTeam(request, env, session) : notFound();
 }

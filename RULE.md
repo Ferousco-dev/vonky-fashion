@@ -86,7 +86,10 @@ The rules for everyone who works on this project: people and coding agents alike
 - **ROLE-2** What a worker may do is a list the admin sets (`api/src/perms.js`).
   The server checks it on every change sent and leaves out of every reply what
   the person may not see. The app only hides controls. Every permission has a
-  test for allowed, refused, and refused after being switched off.
+  test for allowed, refused, and refused after being switched off. Seeing and
+  changing are separate switches, and changing brings seeing with it
+  (`tidyPerms` on the server, `flipPerm` in the app). A new permission goes in
+  both lists in the same order, and in a group in `permGroups`.
 - **ROLE-3** A change the server refuses is undone on the phone and the person is
   told. When permissions change, the phone throws away its copy of the team's
   work and reads it again, keeping what has not been sent.

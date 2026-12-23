@@ -83,3 +83,16 @@ Widget quietText(String text) => Text(
   overflow: TextOverflow.ellipsis,
   style: TextStyle(fontSize: 13, color: VonkyColors.muted),
 );
+
+/// What a worker may do, as one short word under its group's heading.
+const permColumns = {
+  'see_sizes': 'See',
+  'edit_sizes': 'Change',
+  'add_cloths': 'Add',
+  'edit_customers': 'Change',
+  'see_phones': 'Phones',
+  'amounts': 'See',
+  'edit_amounts': 'Set',
+  'see_receipts': 'See',
+  'receipts': 'Make',
+};

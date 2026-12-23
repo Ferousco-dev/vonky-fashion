@@ -120,7 +120,7 @@ class _PieceScreenState extends State<PieceScreen>
               showing: arriving,
               away: away,
               onClose: _pull.close,
-              onReceipt: AppScope.of(context).can('receipts')
+              onReceipt: mayOpenReceipt(context, piece)
                   ? () => showReceipt(context, piece)
                   : null,
             ),

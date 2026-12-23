@@ -1,18 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/brand/colors.dart';
+import '../data/me.dart';
 import '../data/team_api.dart';
+import 'cells.dart';
 import 'people_bits.dart';
 import 'person_cell.dart';
-
-/// What a worker may do, as short column headings.
-const _columns = {
-  'see_sizes': 'See sizes',
-  'edit_sizes': 'Change sizes',
-  'add_cloths': 'Add cloths',
-  'amounts': 'Prices',
-  'receipts': 'Receipts',
-};
 
 /// The team as a table: people asking to join first, then everyone in.
 class PeopleTable extends StatelessWidget {
@@ -43,11 +36,8 @@ class PeopleTable extends StatelessWidget {
         child: TickBox(
           on: on,
           locked: p.pending,
-          label: '${_columns[perm]} for ${p.name}',
-          onTap: () => onPerms(
-            p,
-            on ? ({...p.perms}..remove(perm)) : {...p.perms, perm},
-          ),
+          label: '${permNames[perm]} for ${p.name}',
+          onTap: () => onPerms(p, flipPerm(p.perms, perm, !on)),
         ),
       ),
     );
@@ -78,11 +68,11 @@ class PeopleTable extends StatelessWidget {
         // An admin may do everything, so there is nothing to tick.
         if (p.admin)
           Expanded(
-            flex: 10,
+            flex: 18,
             child: Center(child: quietText('May do everything')),
           )
         else
-          for (final perm in _columns.keys) _tick(p, perm),
+          for (final perm in permColumns.keys) _tick(p, perm),
         SizedBox(
           width: 190,
           child: Row(
@@ -100,6 +90,15 @@ class PeopleTable extends StatelessWidget {
     ),
   );
 
+  Widget _heads(String person, String role, List<Widget> ticks) => Row(
+    children: [
+      Expanded(flex: 7, child: quietText(person)),
+      Expanded(flex: 3, child: quietText(role)),
+      ...ticks,
+      const SizedBox(width: 190),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final order = [
@@ -113,13 +112,20 @@ class PeopleTable extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(bottom: BorderSide(color: VonkyColors.line)),
           ),
-          child: Row(
+          child: Column(
             children: [
-              Expanded(flex: 7, child: quietText('Person')),
-              Expanded(flex: 3, child: quietText('Role')),
-              for (final label in _columns.values)
-                Expanded(flex: 2, child: Center(child: quietText(label))),
-              const SizedBox(width: 190),
+              _heads('', '', [
+                for (final g in permGroups.entries)
+                  Expanded(
+                    flex: 2 * g.value.length,
+                    child: Center(child: tableText(g.key)),
+                  ),
+              ]),
+              const SizedBox(height: 6),
+              _heads('Person', 'Role', [
+                for (final label in permColumns.values)
+                  Expanded(flex: 2, child: Center(child: quietText(label))),
+              ]),
             ],
           ),
         ),
