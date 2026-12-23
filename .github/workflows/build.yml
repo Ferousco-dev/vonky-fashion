@@ -1,0 +1,70 @@
+# Builds the Windows and Android apps on GitHub's computers.
+# It runs no checks and never starts by itself: press "Run workflow" on the
+# Actions page. The finished apps are at the bottom of the run, as zips.
+name: Build apps
+
+on:
+  workflow_dispatch:
+  # Only while this is being set up. Taken out before it reaches main.
+  push:
+    branches: [build/windows-android-button]
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER: 3.38.9
+  DEFINES: >-
+    --dart-define=VONKY_API=https://vonky.appmd.dev
+    --dart-define=VONKY_PAGE=https://vonky.appmd.dev
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build windows --release ${{ env.DEFINES }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vonky-windows
+          path: app/build/windows/x64/runner/Release
+          if-no-files-found: error
+          retention-days: 14
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # Signed with a throwaway key: fine for trying on a phone, not for the
+      # Play Store, and a newer build will not install over an older one.
+      - run: flutter build apk --release ${{ env.DEFINES }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vonky-android
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
