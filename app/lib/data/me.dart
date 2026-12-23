@@ -27,9 +27,37 @@ const permNames = {
   'see_sizes': 'See sizes',
   'edit_sizes': 'Change sizes',
   'add_cloths': 'Add cloths',
-  'amounts': 'See and set prices',
+  'edit_customers': 'Change customer details',
+  'see_phones': 'See phone numbers',
+  'amounts': 'See prices',
+  'edit_amounts': 'Set prices',
+  'see_receipts': 'See receipts',
   'receipts': 'Make receipts',
 };
+
+/// The switches in groups, as the admin reads them.
+const permGroups = {
+  'Sizes': ['see_sizes', 'edit_sizes'],
+  'Cloths': ['add_cloths'],
+  'Customers': ['edit_customers', 'see_phones'],
+  'Prices': ['amounts', 'edit_amounts'],
+  'Receipts': ['see_receipts', 'receipts'],
+};
+
+// Changing a thing needs seeing it. The server holds the same rule.
+const _needs = {
+  'edit_sizes': 'see_sizes',
+  'edit_amounts': 'amounts',
+  'receipts': 'see_receipts',
+};
+
+/// [perms] with one switch flicked. Switching "change" on brings "see"
+/// with it, and switching "see" off takes "change" away.
+Set<String> flipPerm(Set<String> perms, String perm, bool on) => on
+    ? {...perms, perm, ?_needs[perm]}
+    : ({...perms}
+        ..remove(perm)
+        ..removeWhere((p) => _needs[p] == perm));
 
 /// Who is signed in, the team they are in now, and all their teams.
 class Me {

@@ -129,7 +129,7 @@ test('what a worker may not do is refused, and what they may not see is never se
   assert.equal(stored.some((o) => o.op_id === tryPrice.op_id || o.op_id === priced.op_id), false);
 
   // Switched off, it stops at once, with the same sign-in.
-  await setPerms(t, ['amounts']);
+  await setPerms(t, ['edit_amounts']);
   seen = await pullAll(t.worker.token);
   assert.equal(seen.some((o) => o.kind === 'measurement.add'), false);
   assert.equal(seen.find((o) => o.op_id === garment.op_id).payload.amount, 25000);
@@ -198,4 +198,77 @@ test('receipts: only those allowed make or see them, and they must be well forme
   for (const bad of [{ amount: -1 }, { deposit: 1.5 }, { title: 'x'.repeat(61) }, { garment_id: 'no' }, { note: 7 }]) {
     assert.equal((await push(t.admin.token, [receipt(garment, bad)])).status, 400);
   }
+});
+
+const edit = (clientId, payload) => ({
+  op_id: id(),
+  kind: 'client.edit',
+  entity_id: clientId,
+  payload,
+  created_at: Date.now(),
+});
+
+test('phone numbers and customer details: hidden and refused until switched on, and again after', async () => {
+  const t = await team();
+  await post('/team/approve', { user_id: t.worker.id }, t.admin.token);
+  await post('/shops/join', { code: t.shop.code }, t.worker.token);
+  const client = { ...clientAdd(), payload: { name: 'Ada Obi', phone: '08011112222' } };
+  const moved = edit(client.entity_id, { phone: '08033334444' });
+  await push(t.admin.token, [client, moved]);
+  const phones = async () =>
+    (await pullAll(t.worker.token)).filter((o) => o.entity_id === client.entity_id).map((o) => o.payload.phone);
+
+  // Off at first: the person arrives with a name and no number.
+  assert.deepEqual(await phones(), [undefined, undefined]);
+  assert.equal(JSON.stringify(await pullAll(t.worker.token)).includes('0803333'), false);
+  const rename = edit(client.entity_id, { name: 'Ada O.' });
+  assert.equal(statusOf(await push(t.worker.token, [rename]), rename), 'refused');
+  // A worker can still add a customer with a number they were given.
+  const walkIn = { ...clientAdd(), payload: { name: 'Bola', phone: '08055556666' } };
+  assert.equal(statusOf(await push(t.worker.token, [walkIn]), walkIn), 'accepted');
+
+  await setPerms(t, ['see_phones', 'edit_customers']);
+  assert.deepEqual(await phones(), ['08011112222', '08033334444']);
+  assert.equal(statusOf(await push(t.worker.token, [rename]), rename), 'accepted');
+
+  await setPerms(t, []);
+  assert.deepEqual(await phones(), [undefined, undefined, undefined]);
+  const again = edit(client.entity_id, { archived: true });
+  assert.equal(statusOf(await push(t.worker.token, [again]), again), 'refused');
+});
+
+test('seeing is separate from changing: prices and receipts', async () => {
+  const t = await team();
+  await post('/team/approve', { user_id: t.worker.id }, t.admin.token);
+  await post('/shops/join', { code: t.shop.code }, t.worker.token);
+  const client = clientAdd();
+  const garment = cloth(client.entity_id, { amount: 25000 });
+  const kept = receipt(garment.entity_id);
+  await push(t.admin.token, [client, garment, kept]);
+
+  // May look at prices and receipts, may not set or make them.
+  const set = await setPerms(t, ['amounts', 'see_receipts']);
+  assert.deepEqual(set.body.people.find((p) => p.id === t.worker.id).perms, ['amounts', 'see_receipts']);
+  const seen = await pullAll(t.worker.token);
+  assert.equal(seen.find((o) => o.op_id === garment.op_id).payload.amount, 25000);
+  assert.ok(seen.some((o) => o.op_id === kept.op_id));
+  const tryPrice = price(garment.entity_id, 1);
+  const priced = cloth(client.entity_id, { amount: 5 });
+  const mine = receipt(garment.entity_id);
+  const sent = await push(t.worker.token, [tryPrice, priced, mine]);
+  for (const op of [tryPrice, priced, mine]) assert.equal(statusOf(sent, op), 'refused');
+
+  // Changing a thing brings seeing it along.
+  const both = await setPerms(t, ['edit_amounts', 'receipts', 'edit_sizes']);
+  assert.deepEqual(both.body.people.find((p) => p.id === t.worker.id).perms, [
+    'see_sizes',
+    'edit_sizes',
+    'amounts',
+    'edit_amounts',
+    'see_receipts',
+    'receipts',
+  ]);
+  const now = await push(t.worker.token, [tryPrice, mine]);
+  assert.equal(statusOf(now, tryPrice), 'accepted');
+  assert.equal(statusOf(now, mine), 'accepted');
 });

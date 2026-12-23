@@ -75,6 +75,9 @@ class Store {
     /// The customer picked from the suggestions, when one was.
     String? knownId,
     String phone = '',
+
+    /// False when this person may not change a customer's details.
+    bool mayEdit = true,
     required String ageGroup,
     required String kind,
     required String photoId,
@@ -97,7 +100,9 @@ class Store {
     } else {
       clientId = known.first['id']! as String;
       // A number typed for someone we already know becomes their number.
-      if (phone.trim().isNotEmpty && known.first['phone'] != phone.trim()) {
+      if (mayEdit &&
+          phone.trim().isNotEmpty &&
+          known.first['phone'] != phone.trim()) {
         ledger.record(Kinds.clientEdit, clientId, {'phone': phone.trim()});
       }
     }

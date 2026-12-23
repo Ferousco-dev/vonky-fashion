@@ -31,6 +31,8 @@ Updated 23 December 2026.
 - Profile photo and name follow the account. Desktop customers, customer page, People table, Lumo look.
 
 ## Now
+- Wider permissions (phone numbers, customer details, seeing or setting prices, seeing or making receipts) are live on the server and in the browser app since 23 December 2026. The owner still has to try the switches with a real worker. The Mac and iPhone apps need a rebuild to show them.
+- Old customers: 113 from the old app are in the local test shop. Still to do: the same on live once the owner has a shop there, and decide what to do with the 48 old invoices.
 - Mac app: builds, opens and shows sign-in. The layout after sign-in, print and share are written but not yet seen by the builder. Still to do: drag a photo onto the window (needs a new package), menu bar items, a QR welcome page, an installer. Windows must be built on a Windows PC.
 - Android pass: plain controls and print/share are written. Still to do: first build (needs a download), run on the Pixel emulator, fix what looks wrong.
 - The owner tests roles, teams and receipts on the phone and sends the onboarding design.

@@ -35,7 +35,7 @@ class _CustomerPageState extends State<CustomerPage> {
       final c = store.customer(widget.id);
       final cloths = sorted(store.piecesOf(widget.id), _by, up: _up);
       final receipts = <ClothReceipt>[
-        if (scope.can('receipts'))
+        if (scope.can('see_receipts'))
           for (final piece in cloths)
             for (final kept in store.receipts(piece.id).take(1))
               (piece: piece, kept: kept),
@@ -77,14 +77,14 @@ class _CustomerPageState extends State<CustomerPage> {
                           _by = column;
                         }),
                         prices: scope.can('amounts'),
-                        receipts: scope.can('receipts')
+                        receipts: scope.can('see_receipts')
                             ? store.withReceipt()
                             : null,
                         onOpen: (piece) => openPiece(context, piece.id),
                       ),
                     ),
                   ),
-                  if (scope.can('receipts')) ...[
+                  if (scope.can('see_receipts')) ...[
                     const SizedBox(width: 16),
                     Expanded(
                       flex: 3,

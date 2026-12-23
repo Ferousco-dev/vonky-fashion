@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- More for the admin to switch per worker: seeing phone numbers, changing customer details, seeing prices apart from setting them, and seeing receipts apart from making them. The server leaves phone numbers out for anyone without the switch. Changing a thing always brings seeing it. Workers already in a shop keep what they could do; new workers start without phone numbers, prices or receipts.
+- A worker who may see receipts but not make them opens a receipt that cannot be changed.
+- `api/scripts/import-old.mjs` brings customers from the old app's export into a shop: each person, one cloth called Sizes, and their measurements with earlier sets kept as versions. Running it twice adds nothing. Old photos, invoices, gender and skin tone are not brought over.
 - Android and the browser now use a floating pill tab bar like the iPhone's, drawn plainly with no glass.
 - The iPhone guide shows real Safari screenshots for each step.
 - Vonky now runs in a browser, at `vonky.appmd.dev/app/`, so iPhones can use it without the App Store. It keeps its database and photos in the browser's storage and works offline after the first visit. It uses the plain look, not Apple's glass.

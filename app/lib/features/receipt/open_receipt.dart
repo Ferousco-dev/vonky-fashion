@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../app/scope.dart';
 import '../../data/models.dart';
 import '../../data/receipt.dart';
 import 'receipt_screen.dart';
@@ -15,3 +16,11 @@ Future<void> showReceipt(BuildContext context, Piece piece, {Receipt? view}) =>
             FadeTransition(opacity: a, child: child),
       ),
     );
+
+/// True when this person may open the receipt for [piece]: to make one, or
+/// to look at one that someone already made.
+bool mayOpenReceipt(BuildContext context, Piece piece) {
+  final scope = AppScope.of(context);
+  return scope.can('receipts') ||
+      (scope.can('see_receipts') && scope.store.receipts(piece.id).isNotEmpty);
+}

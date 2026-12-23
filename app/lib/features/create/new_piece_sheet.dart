@@ -73,6 +73,7 @@ class _NewPieceSheetState extends State<NewPieceSheet> {
       clientName: _name.text,
       knownId: _client,
       phone: _phone.text,
+      mayEdit: scope.can('edit_customers'),
       ageGroup: _age,
       kind: _kind.text,
       photoId: photoId,
@@ -126,7 +127,7 @@ class _NewPieceSheetState extends State<NewPieceSheet> {
                   limit: 60,
                   onChanged: (_) => setState(() {}),
                 ),
-                if (AppScope.of(context).can('amounts')) ...[
+                if (AppScope.of(context).can('edit_amounts')) ...[
                   const SizedBox(height: 18),
                   amountField(_amount),
                 ],

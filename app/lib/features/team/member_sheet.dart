@@ -10,6 +10,7 @@ import '../../core/widgets/info_group.dart';
 import '../../core/widgets/sheet_bar.dart';
 import '../../core/widgets/toast.dart';
 import '../../data/account.dart';
+import '../../data/me.dart';
 import '../../data/team_api.dart';
 
 /// Opens what one worker may do. Gives back the team as it is afterwards,
@@ -39,9 +40,7 @@ class _MemberSheetState extends State<_MemberSheet> {
   /// Each switch saves as it is flicked. There is no Save button.
   Future<void> _set(String perm, bool on) async {
     final before = _perms;
-    setState(
-      () => _perms = on ? {..._perms, perm} : ({..._perms}..remove(perm)),
-    );
+    setState(() => _perms = flipPerm(_perms, perm, on));
     final (problem, team) = await AppScope.of(
       context,
     ).account!.setPerms(widget.person.id, _perms);
@@ -82,19 +81,28 @@ class _MemberSheetState extends State<_MemberSheet> {
           tick: false,
           onClose: () => Navigator.of(context).pop(_team),
         ),
-        InfoGroup(
-          title: 'May',
-          rows: [
-            for (final perm in permNames.entries)
-              InfoRow(
-                label: perm.value,
-                trailing: AppSwitch(
-                  value: _perms.contains(perm.key),
-                  label: perm.value,
-                  onChanged: (on) => _set(perm.key, on),
+        Flexible(
+          child: ListView(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            children: [
+              for (final group in permGroups.entries)
+                InfoGroup(
+                  title: group.key,
+                  rows: [
+                    for (final perm in group.value)
+                      InfoRow(
+                        label: permNames[perm]!,
+                        trailing: AppSwitch(
+                          value: _perms.contains(perm),
+                          label: permNames[perm]!,
+                          onChanged: (on) => _set(perm, on),
+                        ),
+                      ),
+                  ],
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
         InfoGroup(
           rows: [

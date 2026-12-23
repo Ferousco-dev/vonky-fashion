@@ -16,6 +16,7 @@ Measurements for tailors and fashion designers. Short on purpose. Rules live in 
   - `lib/app/sync_runner.dart`: syncs by itself; there is no button
   - `packages/uikit_tab_bar/`: Apple's tab bar, a patched copy (see its `PATCHES.md`)
 - Publish a Mac release (from `app/`): `FLUTTER_XCODE_ARCHS=arm64 flutter build macos --release --dart-define=VONKY_API=https://vonky.appmd.dev`, zip with `ditto -c -k --keepParent`, then from `api/`: `node scripts/release.mjs macos <version> <zip>`
+- Old app data (from `api/`): `node scripts/import-old.mjs <customers.csv> --team <old code>` counts and lists shops; add `--shop <id>` to send, `--live` for the live database (ask the owner first)
 - Browser app: from `api/`, `sh scripts/web.sh` then `wrangler deploy`. Device-only code sits behind `storage_io.dart` / `storage_web.dart` and `paper_out_device.dart` / `paper_out_web.dart`
 - `api/`: the Cloudflare Worker. `src/sync.js` (ledger), `src/photos.js` (R2), `src/auth.js`, `migrations/` (D1)
 - `docs/ROADMAP.md`: done, now, next. Update it with every change.

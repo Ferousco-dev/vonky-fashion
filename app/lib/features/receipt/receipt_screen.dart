@@ -49,7 +49,7 @@ class _ReceiptScreenState extends State<ReceiptScreen>
     _form = view != null
         ? ReceiptForm.kept(view, locked: true)
         : last != null
-        ? ReceiptForm.kept(last)
+        ? ReceiptForm.kept(last, locked: !scope.can('receipts'))
         : ReceiptForm(shop: shop ?? 'Vonky Fashion', piece: widget.piece);
     if (MediaQuery.disableAnimationsOf(context)) {
       _out.value = 1;
@@ -71,7 +71,7 @@ class _ReceiptScreenState extends State<ReceiptScreen>
     if (form.locked) return;
     final scope = AppScope.of(context);
     scope.store.keepReceipt(widget.piece.id, form.read());
-    if (scope.can('amounts') && form.total != widget.piece.amount) {
+    if (scope.can('edit_amounts') && form.total != widget.piece.amount) {
       scope.store.setAmount(widget.piece.id, form.total);
     }
   }
