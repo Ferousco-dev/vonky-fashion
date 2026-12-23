@@ -4,7 +4,16 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 const day = 86_400_000;
 
 export function wrangler(args, options = {}) {
-  return execFileSync('wrangler', args, { stdio: 'pipe', encoding: 'utf8', ...options });
+  // The local database lets one writer in at a time. On a slow computer the
+  // running server can be mid-write, so a locked database is tried again.
+  for (let tries = 0; ; tries++) {
+    try {
+      return execFileSync('wrangler', args, { stdio: 'pipe', encoding: 'utf8', ...options });
+    } catch (error) {
+      if (tries >= 5 || !/database is locked/.test(`${error.stdout}${error.stderr}`)) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400);
+    }
+  }
 }
 
 export function migrate(persist) {
