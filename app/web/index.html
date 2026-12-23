@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="Measurements for your shop, on every device.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Vonky">
+  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Vonky</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #F2F2F7; -webkit-tap-highlight-color: transparent; }
+    /* The mark waits in the middle until the app has loaded over it. */
+    #wait { position: fixed; inset: 0; display: grid; place-items: center; color: #111; }
+    #wait svg { width: 64px; }
+    @media (prefers-color-scheme: dark) { html, body { background: #000; } #wait { color: #F5F5F7; } }
+  </style>
+</head>
+<body>
+  <div id="wait">
+    <svg viewBox="0 0 1000 610" role="img" aria-label="Vonky"><path fill="currentColor" d="M0 0H210L355 245L500 0H1000L885 200H615L360 610Z M630 278H840L745 460H530Z"/></svg>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var wait = document.getElementById('wait');
+      if (wait) wait.remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

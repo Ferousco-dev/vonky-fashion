@@ -1,0 +1,22 @@
+{
+  "name": "vonky-api",
+  "main": "src/index.js",
+  "account_id": "0779d530004d75fddabc33cbf75b71de",
+  "workers_dev": false,
+  "routes": [{ "pattern": "vonky.appmd.dev", "custom_domain": true }],
+  "compatibility_date": "2025-10-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vonky",
+      "database_id": "f6af5808-ab97-4bb8-b0ed-9547f76d7834",
+      // Local runs and tests keep their own database on this machine.
+      "preview_database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "vonky-photos" }],
+  // The browser app, served at /app/. Everything else goes to the Worker.
+  "assets": { "directory": "./site" }
+}

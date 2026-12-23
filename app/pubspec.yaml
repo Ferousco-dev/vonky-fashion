@@ -1,0 +1,50 @@
+name: vonky_measure
+description: "Vonky: client measurements that never get overwritten."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  # Vendored copy of uikit_tab_bar 0.5.1 (MIT), patched for Flutter 3.38. See packages/uikit_tab_bar/PATCHES.md
+  uikit_tab_bar:
+    path: packages/uikit_tab_bar
+  cupertino_native_better: 2.22.0
+  sqlite3: 2.9.4
+  sqlite3_flutter_libs: 0.5.42
+  path_provider: 2.1.5
+  path: 1.9.1
+  hugeicons: 4.4.0
+  qr: 3.0.2
+  web: 1.1.1
+  uuid: 4.5.1
+  http: 1.5.0
+  image_picker: 1.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/cover/
+
+  fonts:
+    - family: Satoshi
+      fonts:
+        - asset: assets/fonts/Satoshi-Medium.otf
+          weight: 500
+        - asset: assets/fonts/Satoshi-Bold.otf
+          weight: 700
+        - asset: assets/fonts/Satoshi-Black.otf
+          weight: 900
