@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Merging to `main` now deploys the server and the browser app to Cloudflare from GitHub, after the server tests pass. It stops if a database change is waiting.
 - A build button on GitHub makes the Windows and Android apps, so neither needs setting up on a laptop. It runs only when pressed.
 - More for the admin to switch per worker: seeing phone numbers, changing customer details, seeing prices apart from setting them, and seeing receipts apart from making them. The server leaves phone numbers out for anyone without the switch. Changing a thing always brings seeing it. Workers already in a shop keep what they could do; new workers start without phone numbers, prices or receipts.
 - A worker who may see receipts but not make them opens a receipt that cannot be changed.

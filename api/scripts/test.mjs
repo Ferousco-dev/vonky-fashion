@@ -28,7 +28,7 @@ try {
   });
   await ready();
   code = await new Promise((resolve) =>
-    spawn('node', ['--test', 'test/'], { stdio: 'inherit', env }).on('exit', resolve),
+    spawn('node', ['--test', 'test/*.test.mjs'], { stdio: 'inherit', env }).on('exit', resolve),
   );
 } finally {
   server?.kill('SIGTERM');
