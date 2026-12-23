@@ -5,9 +5,6 @@ name: Build apps
 
 on:
   workflow_dispatch:
-  # Only while this is being set up. Taken out before it reaches main.
-  push:
-    branches: [build/windows-android-button]
 
 permissions:
   contents: read
