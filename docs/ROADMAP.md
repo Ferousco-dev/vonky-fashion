@@ -30,10 +30,11 @@ Updated 24 December 2026.
 - Updates inside the app on Mac, with progress; update notice on phones; sidebar QR code.
 - Windows prints and shares receipts through its own windows, and opens web links (`windows/runner/paper.cpp`). Tried in a small test program, not yet in a built app.
 - Profile photo and name follow the account. Desktop customers, customer page, People table, Lumo look.
+- Photos on Windows, Android and Mac are tidied by the app itself (`lib/data/tidy_photo.dart`): turned upright, made smaller, and saved without the place they were taken. Not yet seen in a built app.
 
 ## Now
-- Deploys from GitHub are set up but switched off until the owner adds `CLOUDFLARE_API_TOKEN` to the repository's secrets. Until then, deploys are still done by hand.
-- Releases are made on GitHub: one button builds Windows, Android and Mac and publishes them. Publishing and deploying wait for the owner to add `CLOUDFLARE_API_TOKEN` to the repository's secrets, and Android waits for his upload key (four `ANDROID_` secrets). Nobody has opened the Windows or Android app yet.
+- Deploys from GitHub are on: a change to `main` under `api/` or `app/` deploys the server and the browser app.
+- Releases are made on GitHub: one button builds Windows, Android and Mac and publishes them. 0.2.1 (with the photo fix) is the current release. Android is signed with a new key kept in `~/.vonky` on the owner's Mac; the old `vonky-upload.jks` has no known password. Windows was opened on a real PC on 24 December 2026: sign-in, customers, cloths, sizes, history and sync work; print and share come with the next release. Nobody has opened the Android app. The Cloudflare token in the secrets has every permission: swap it for a narrow one.
 - Wider permissions (phone numbers, customer details, seeing or setting prices, seeing or making receipts) are live on the server and in the browser app since 23 December 2026. The owner still has to try the switches with a real worker. The Mac and iPhone apps need a rebuild to show them.
 - Old customers: 113 from the old app are in the local test shop. Still to do: the same on live once the owner has a shop there, and decide what to do with the 48 old invoices.
 - Mac app: builds, opens and shows sign-in. The layout after sign-in, print and share are written but not yet seen by the builder. Still to do: drag a photo onto the window (needs a new package), menu bar items, a QR welcome page, an installer. Windows must be built on a Windows PC.

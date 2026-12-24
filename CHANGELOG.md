@@ -2,8 +2,14 @@
 
 ## Unreleased
 
-- The build on GitHub now also builds the Mac app and puts all the finished apps on the download page itself.
 - On Windows, a receipt can be printed or shared, and web links open in the browser. Before, all three said "Could not open that."
+
+## 0.2.1 (24 December 2026)
+
+- Photos added on Windows, Android and Mac no longer carry the place they were taken. On Windows and Mac they are also made smaller before they are kept, as on the phones: before, they were kept and sent at full size. A picture file that cannot be opened now says so.
+- The build on GitHub now also builds the Mac app and puts all the finished apps on the download page itself.
+- Android is signed with a new key, made by `api/scripts/android-key.sh`.
+
 ## 0.2.0 (24 December 2026)
 
 - Merging to `main` now deploys the server and the browser app to Cloudflare from GitHub, after the server tests pass. It stops if a database change is waiting.
