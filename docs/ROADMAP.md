@@ -32,7 +32,7 @@ Updated 23 December 2026.
 
 ## Now
 - Deploys from GitHub are set up but switched off until the owner adds `CLOUDFLARE_API_TOKEN` to the repository's secrets. Until then, deploys are still done by hand.
-- Windows and Android now build on GitHub with a button (both built on 23 December 2026). Nobody has opened either app yet. Android is signed with a throwaway key until the owner adds his upload key to the repository's secrets. Still to do: open both on real devices, fix what looks wrong, then publish them to the download page.
+- Releases are made on GitHub: one button builds Windows, Android and Mac and publishes them. Publishing and deploying wait for the owner to add `CLOUDFLARE_API_TOKEN` to the repository's secrets, and Android waits for his upload key (four `ANDROID_` secrets). Nobody has opened the Windows or Android app yet.
 - Wider permissions (phone numbers, customer details, seeing or setting prices, seeing or making receipts) are live on the server and in the browser app since 23 December 2026. The owner still has to try the switches with a real worker. The Mac and iPhone apps need a rebuild to show them.
 - Old customers: 113 from the old app are in the local test shop. Still to do: the same on live once the owner has a shop there, and decide what to do with the 48 old invoices.
 - Mac app: builds, opens and shows sign-in. The layout after sign-in, print and share are written but not yet seen by the builder. Still to do: drag a photo onto the window (needs a new package), menu bar items, a QR welcome page, an installer. Windows must be built on a Windows PC.
