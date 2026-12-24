@@ -7,7 +7,7 @@ name: Deploy
 on:
   workflow_dispatch:
   push:
-    branches: [main, build/windows-android-button]
+    branches: [main]
     paths: ['api/**', 'app/**', '.github/workflows/deploy.yml']
 
 permissions:
