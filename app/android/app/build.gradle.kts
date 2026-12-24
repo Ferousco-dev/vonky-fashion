@@ -30,11 +30,27 @@ android {
         versionName = flutter.versionName
     }
 
+    // The owner's upload key, handed in by the build. Its file and passwords
+    // are never in the project: they come from the build's secrets.
+    val keyFile = System.getenv("VONKY_KEYSTORE")
+    signingConfigs {
+        if (!keyFile.isNullOrEmpty()) {
+            create("upload") {
+                storeFile = file(keyFile)
+                storePassword = System.getenv("VONKY_STORE_PASSWORD")
+                keyAlias = System.getenv("VONKY_KEY_ALIAS")
+                keyPassword = System.getenv("VONKY_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the key (a build on a developer's own computer) the
+            // throwaway debug key is used, so `flutter run --release` works.
+            signingConfig = signingConfigs.getByName(
+                if (keyFile.isNullOrEmpty()) "debug" else "upload",
+            )
         }
     }
 }

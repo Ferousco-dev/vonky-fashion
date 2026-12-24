@@ -17,7 +17,9 @@ Measurements for tailors and fashion designers. Short on purpose. Rules live in 
   - `packages/uikit_tab_bar/`: Apple's tab bar, a patched copy (see its `PATCHES.md`)
 - Publish a Mac release (from `app/`): `FLUTTER_XCODE_ARCHS=arm64 flutter build macos --release --dart-define=VONKY_API=https://vonky.appmd.dev`, zip with `ditto -c -k --keepParent`, then from `api/`: `node scripts/release.mjs macos <version> <zip>`
 - Old app data (from `api/`): `node scripts/import-old.mjs <customers.csv> --team <old code>` counts and lists shops; add `--shop <id>` to send, `--live` for the live database (ask the owner first)
-- Browser app: from `api/`, `sh scripts/web.sh` then `wrangler deploy`. Device-only code sits behind `storage_io.dart` / `storage_web.dart` and `paper_out_device.dart` / `paper_out_web.dart`
+- Windows and Android are built on GitHub: Actions, "Build apps", Run workflow (or `gh workflow run build.yml`). The zips are at the bottom of the run
+- Merging to `main` deploys the server and browser app (`.github/workflows/deploy.yml`). A new migration is never applied by it: run `wrangler d1 migrations apply vonky --remote` first, with the owner's yes
+- Browser app by hand: from `api/`, `sh scripts/web.sh` then `wrangler deploy`. Device-only code sits behind `storage_io.dart` / `storage_web.dart` and `paper_out_device.dart` / `paper_out_web.dart`
 - `api/`: the Cloudflare Worker. `src/sync.js` (ledger), `src/photos.js` (R2), `src/auth.js`, `migrations/` (D1)
 - `docs/ROADMAP.md`: done, now, next. Update it with every change.
 - The website is on the `web` branch, not here.
@@ -36,6 +38,6 @@ look first -> build -> test -> break each new guard once to prove the test -> ch
 - `api/.dev-token` is a local sign-in token. It is git-ignored; never print or commit it.
 
 ## Never
-- Secrets in code, logs or chat. Commits to `main`. AI authors or "Generated with" lines. Git hooks or CI (`OWN-1`).
+- Secrets in code, logs or chat. Commits to `main`. AI authors or "Generated with" lines. Git hooks or CI checks on pull requests (`OWN-1` allows only the build button and the deploy of `main`).
 
 Mac: `flutter build macos --debug --dart-define=VONKY_API=http://127.0.0.1:8791`, then open `app/build/macos/Build/Products/Debug/Vonky.app`.
