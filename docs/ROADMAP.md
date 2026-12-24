@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 23 December 2026.
+Updated 24 December 2026.
 
 ## Done
 - Website kept on the `web` branch.
@@ -28,6 +28,7 @@ Updated 23 December 2026.
 
 - Live backend on Cloudflare at `vonky.appmd.dev` (database, photo store, API, download page).
 - Updates inside the app on Mac, with progress; update notice on phones; sidebar QR code.
+- Windows prints and shares receipts through its own windows, and opens web links (`windows/runner/paper.cpp`). Tried in a small test program, not yet in a built app.
 - Profile photo and name follow the account. Desktop customers, customer page, People table, Lumo look.
 
 ## Now

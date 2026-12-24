@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The build on GitHub now also builds the Mac app and puts all the finished apps on the download page itself.
+- On Windows, a receipt can be printed or shared, and web links open in the browser. Before, all three said "Could not open that."
 ## 0.2.0 (24 December 2026)
 
 - Merging to `main` now deploys the server and the browser app to Cloudflare from GitHub, after the server tests pass. It stops if a database change is waiting.
