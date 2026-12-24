@@ -1,10 +1,20 @@
-# Builds the Windows and Android apps on GitHub's computers.
+# Builds the Windows, Android and Mac apps on GitHub's computers and, when
+# asked, puts them on the download page so installed apps see the update.
 # It runs no checks and never starts by itself: press "Run workflow" on the
-# Actions page. The finished apps are at the bottom of the run, as zips.
+# Actions page. The finished apps are also at the bottom of the run, as zips.
 name: Build apps
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Put the finished apps on the download page
+        type: boolean
+        default: true
+      mac:
+        description: Build the Mac app too (uses ten times the minutes)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -84,3 +94,71 @@ jobs:
           path: app/build/app/outputs/flutter-apk/app-*-release.apk
           if-no-files-found: error
           retention-days: 14
+
+  mac:
+    if: ${{ inputs.mac }}
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build macos --release ${{ env.DEFINES }}
+        env:
+          FLUTTER_XCODE_ARCHS: arm64
+      - run: ditto -c -k --keepParent build/macos/Build/Products/Release/Vonky.app "$RUNNER_TEMP/Vonky-macos.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vonky-macos
+          path: ${{ runner.temp }}/Vonky-macos.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  # Sends what was built to the download page. Everything stays on GitHub's
+  # computers: nothing is downloaded to anyone's laptop first.
+  publish:
+    needs: [windows, android, mac]
+    if: ${{ !cancelled() && inputs.publish && needs.windows.result == 'success' && needs.android.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_ACCOUNT_ID: 0779d530004d75fddabc33cbf75b71de
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: built
+      - name: Publish
+        shell: bash
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::No CLOUDFLARE_API_TOKEN in the secrets, so nothing was put on the download page."
+            exit 0
+          fi
+          npm install --global wrangler@4.129.0
+          version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' app/pubspec.yaml)
+          built="$PWD/built"
+          cd api
+          (cd "$built" && mv Vonky-windows Vonky && zip -qr Vonky-windows.zip Vonky)
+          node scripts/release.mjs windows "$version" "$built/Vonky-windows.zip"
+          if [ -f "$built/Vonky-macos/Vonky-macos.zip" ]; then
+            node scripts/release.mjs macos "$version" "$built/Vonky-macos/Vonky-macos.zip"
+          fi
+          # Only an app signed with the owner's key goes out to phones.
+          if [ -d "$built/Vonky-android" ]; then
+            node scripts/release.mjs android "$version" "$built/Vonky-android/app-arm64-v8a-release.apk"
+          else
+            echo "::warning::Android was built with a throwaway key, so it was not put on the download page."
+          fi
