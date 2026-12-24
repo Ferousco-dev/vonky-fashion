@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Photos added on Windows, Android and Mac no longer carry the place they were taken. On Windows and Mac they are also made smaller before they are kept, as on the phones: before, they were kept and sent at full size. A picture file that cannot be opened now says so.
 - The build on GitHub now also builds the Mac app and puts all the finished apps on the download page itself.
 ## 0.2.0 (24 December 2026)
 

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../app/tabs.dart';
 import '../../core/layout/choices.dart';
 import '../../core/widgets/toast.dart';
+import '../../data/tidy_photo.dart';
 
 /// Asks whether to take a photo or choose one, and gives back the picture,
 /// made smaller. Null when nothing was picked.
@@ -38,17 +39,21 @@ Future<Uint8List?> pickPhoto(BuildContext context) async {
           ),
         );
   if (source == null) return null;
+  // Windows and Mac hand over the photo as it is, and Android copies the
+  // place it was taken into the smaller one, so there the app tidies it.
+  final tidy = !kIsWeb && defaultTargetPlatform != TargetPlatform.iOS;
+  final XFile? file;
   try {
     // Made smaller on the device, so it is quick to send and to show.
-    final file = await ImagePicker().pickImage(
+    file = await ImagePicker().pickImage(
       source: source,
-      maxWidth: 1600,
-      maxHeight: 1600,
-      imageQuality: 82,
+      maxWidth: photoSide.toDouble(),
+      maxHeight: photoSide.toDouble(),
+      // Saved once at this quality, not twice.
+      imageQuality: tidy ? null : photoQuality,
       // Leaves out where the photo was taken.
       requestFullMetadata: false,
     );
-    return file == null ? null : await file.readAsBytes();
   } on PlatformException {
     if (!context.mounted) return null;
     Toast.problem(
@@ -57,6 +62,16 @@ Future<Uint8List?> pickPhoto(BuildContext context) async {
           ? 'The camera could not open. Choose a photo instead.'
           : 'Your photos could not open. Allow them in Settings.',
     );
+    return null;
+  }
+  if (file == null) return null;
+  try {
+    final bytes = await file.readAsBytes();
+    return tidy ? await tidyPhoto(bytes) : bytes;
+  } on Exception {
+    if (context.mounted) {
+      Toast.problem(context, 'That photo could not open. Try another.');
+    }
     return null;
   }
 }
