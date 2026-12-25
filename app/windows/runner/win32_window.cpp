@@ -3,6 +3,8 @@
 #include <dwmapi.h>
 #include <flutter_windows.h>
 
+#include <algorithm>
+
 #include "resource.h"
 
 namespace {
@@ -35,6 +37,22 @@ using EnableNonClientDpiScaling = BOOL __stdcall(HWND hwnd);
 // scale factor
 int Scale(int source, double scale_factor) {
   return static_cast<int>(source * scale_factor);
+}
+
+// The smallest window the sidebar layout fits in, as on the Mac.
+constexpr int kMinWidth = 900;
+constexpr int kMinHeight = 620;
+
+// Left free on each side when the window opens. One that covers the whole
+// screen would keep a hidden taskbar from coming up.
+constexpr int kGap = 24;
+
+// The part of the screen the taskbar leaves free.
+RECT FreeArea(HMONITOR monitor) {
+  MONITORINFO info = {};
+  info.cbSize = sizeof(info);
+  GetMonitorInfo(monitor, &info);
+  return info.rcWork;
 }
 
 // Dynamically loads the |EnableNonClientDpiScaling| from the User32 module.
@@ -134,10 +152,20 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
+  // Never bigger than the screen, and in the middle of it.
+  const RECT area = FreeArea(monitor);
+  const int free_width = area.right - area.left;
+  const int free_height = area.bottom - area.top;
+  const int gaps = 2 * Scale(kGap, scale_factor);
+  const int width =
+      (std::min)(Scale(size.width, scale_factor), free_width - gaps);
+  const int height =
+      (std::min)(Scale(size.height, scale_factor), free_height - gaps);
+
   HWND window = CreateWindow(
       window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
-      Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
-      Scale(size.width, scale_factor), Scale(size.height, scale_factor),
+      area.left + (free_width - width) / 2,
+      area.top + (free_height - height) / 2, width, height,
       nullptr, nullptr, GetModuleHandle(nullptr), this);
 
   if (!window) {
@@ -179,6 +207,22 @@ Win32Window::MessageHandler(HWND hwnd,
                             WPARAM const wparam,
                             LPARAM const lparam) noexcept {
   switch (message) {
+    case WM_GETMINMAXINFO: {
+      const HMONITOR monitor =
+          MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+      const RECT area = FreeArea(monitor);
+      const double scale_factor =
+          FlutterDesktopGetDpiForMonitor(monitor) / 96.0;
+      auto info = reinterpret_cast<MINMAXINFO*>(lparam);
+      info->ptMinTrackSize.x = (std::min)(
+          static_cast<LONG>(Scale(kMinWidth, scale_factor)),
+          area.right - area.left);
+      info->ptMinTrackSize.y = (std::min)(
+          static_cast<LONG>(Scale(kMinHeight, scale_factor)),
+          area.bottom - area.top);
+      return 0;
+    }
+
     case WM_DESTROY:
       window_handle_ = nullptr;
       Destroy();

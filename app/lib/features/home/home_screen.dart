@@ -4,7 +4,6 @@ import '../../app/scope.dart';
 import '../../core/brand/colors.dart';
 import '../../core/layout/wide.dart';
 import '../../core/widgets/empty_state.dart';
-import '../create/new_piece_sheet.dart';
 import '../piece/piece_route.dart';
 import 'add_button.dart';
 import 'home_keys.dart';
@@ -30,11 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  Future<void> _add() async {
-    final id = await showNewPiece(context);
-    // Straight to the sizes, with the form already open.
-    if (id != null && mounted) openPiece(context, id, edit: true);
-  }
+  void _add() => addPiece(context);
 
   Widget _title() => Padding(
     padding: const EdgeInsets.fromLTRB(20, 0, 12, 12),

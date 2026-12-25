@@ -3,6 +3,11 @@
 ## Unreleased
 
 - On Windows, a receipt can be printed or shared, and web links open in the browser. Before, all three said "Could not open that."
+- Desktop: Ctrl+N (Cmd+N on a Mac) adds a cloth and Ctrl+F searches, on Customers and on Cloths, wherever the typing cursor is. Before, they did nothing until you had clicked in the right place.
+- Desktop: Esc closes the receipt, the history and an opened cloth. What you typed is kept.
+- A receipt closed with the phone's back button is now kept, the same as with the X.
+- On Windows the app opens in the middle of the screen, never bigger than it, and cannot be made smaller than 900 by 620, as on the Mac.
+- Desktop tables no longer cut off headings, dates, prices and phone numbers. In a small window a column shown elsewhere makes room, and the People table scrolls sideways.
 
 ## 0.2.1 (24 December 2026)
 

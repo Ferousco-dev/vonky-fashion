@@ -75,7 +75,7 @@ class _SizesPanelState extends State<SizesPanel> {
   void _finish() {
     final edit = _edit!..removeListener(_redraw);
     final added = edit.finish();
-    FocusManager.instance.primaryFocus?.unfocus();
+    FocusScope.of(context).requestScopeFocus();
     setState(() => _edit = null);
     edit.dispose();
     if (added) Toast.done(context, 'Saved. Earlier versions are kept.');
