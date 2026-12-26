@@ -31,12 +31,15 @@ class YouScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final prefs = AppScope.of(context).prefs;
     final account = AppScope.of(context).account;
+    final updates = AppScope.of(context).session?.updates;
     return Live(
       builder: (context, store) => ListenableBuilder(
         listenable: Listenable.merge([
           prefs.changed,
           account?.changed,
-          AppScope.of(context).session?.updates.available,
+          updates?.available,
+          updates?.install.stage,
+          updates?.install.progress,
         ]),
         builder: (context, _) {
           final changes = prefs.changed.value;

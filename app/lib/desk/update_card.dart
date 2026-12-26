@@ -29,7 +29,7 @@ class UpdateCard extends StatelessWidget {
         final stage = install.stage.value;
         final working = stage == UpdateStage.working;
         final label = switch (stage) {
-          UpdateStage.idle => 'Update available',
+          UpdateStage.idle || UpdateStage.allow => 'Update available',
           UpdateStage.working =>
             'Updating ${(install.progress.value * 100).round()}%',
           UpdateStage.ready => 'Close Vonky to finish',

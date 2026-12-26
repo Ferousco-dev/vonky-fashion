@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The only folder the share sheet may read from: receipts in the cache. -->
+<!-- The only folders that may be lent out, both in the cache: receipts to
+     the share sheet, and a checked update to Android's installer. -->
 <paths>
     <cache-path name="receipts" path="receipts/" />
+    <cache-path name="updates" path="updates/" />
 </paths>

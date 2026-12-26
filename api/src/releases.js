@@ -5,6 +5,9 @@ import { fail, ok } from './http.js';
 // that is too old to sign in must still be able to find its update.
 const manifest = 'releases/manifest.json';
 const platforms = ['ios', 'android', 'macos', 'windows', 'linux'];
+// Android has one package per kind of chip. The 64-bit one keeps the plain
+// "android" line, so apps that ask without a chip still get what they had.
+const chips = { 'arm64-v8a': 'android', 'armeabi-v7a': 'android-armeabi-v7a' };
 export const goodVersion = (v) => typeof v === 'string' && /^\d{1,4}(\.\d{1,4}){0,3}$/.test(v);
 export const goodFile = (v) => typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(v) && !v.includes('..');
 export const goodLink = (v) => typeof v === 'string' && v.length <= 300 && /^https:\/\//.test(v);
@@ -25,7 +28,10 @@ export async function latest(request, env) {
   const url = new URL(request.url);
   const platform = url.searchParams.get('platform') ?? '';
   if (!platforms.includes(platform)) return fail(400, 'bad_request', 'We could not read that.');
-  const entry = (await published(env))[platform];
+  // A phone says which chip it has. One we publish nothing for gets no update.
+  const chip = url.searchParams.get('abi');
+  const line = platform !== 'android' || chip === null ? platform : Object.hasOwn(chips, chip) ? chips[chip] : null;
+  const entry = line ? (await published(env))[line] : null;
   // Nothing published yet, or a line we do not trust: say there is no update.
   if (!entry || !goodVersion(entry.version)) return ok({ version: null });
   const link = goodLink(entry.url)

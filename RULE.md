@@ -115,9 +115,11 @@ The rules for everyone who works on this project: people and coding agents alike
   pages held to a readable width with `Narrow`. Widget tests about phone
   behaviour set a phone-sized screen first.
 - **VUI-30** Desktop screens live in `app/lib/desk/`: `DeskShell` (sidebar and
-- **VUI-31** The app only installs an update whose SHA-256 matches the published one and whose bundle id is Vonky's. Nothing is swapped while the app is open. Links the app opens are `http(s)` only.
+- **VUI-31** The app only installs an update whose SHA-256 matches the published one and which is Vonky inside (bundle id on the Mac, package name on Android). Nothing is swapped while the app is open. Links the app opens are `http(s)` only.
 - **VUI-32** Phones stay in portrait.
-- **VUI-33** The app must also build for the browser. No `dart:io`, files or native calls outside the `_io`, `_device` and `mac_` files; reach them through the shared seams.
+- **VUI-33** The app must also build for the browser. No `dart:io`, files or native calls outside the `_io`, `_device`, `mac_` and `android_` files; reach them through the shared seams.
+- **VUI-34** On Android the fingerprint is checked twice: in Dart before the install step (`SelfUpdate.run`, tested) and again in Kotlin (`Updater.kt`) just before Android's installer opens. The Kotlin side only takes a file inside `cache/updates`, deletes one that fails, and lends it read-only. No test runs the Kotlin, so a change there is read line by line and tried on a phone. The person always taps Install: never look for a way round that.
+- **REL-1** Android has one package per chip. The 64-bit one is the `android` line in the list of releases and the 32-bit one is `android-armeabi-v7a`. `/releases/latest?platform=android` with no `abi` must keep returning the 64-bit package, because installed apps ask that way. A chip with nothing published gets no update, never another chip's file.
   pages), the customers table, the two-column profile. Tables leave out columns
   the person may not see (prices, receipts).
 

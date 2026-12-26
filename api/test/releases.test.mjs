@@ -60,3 +60,31 @@ test('the newest version and its package can be fetched by anyone', async () => 
   assert.match(pack.headers.get('content-disposition'), /attachment/);
   assert.equal((await fetch(`${api}/releases/file/manifest.json`)).status, 404);
 });
+
+test('an Android phone gets the package for its own chip', async () => {
+  const sum = (letter) => letter.repeat(64);
+  store(
+    'releases/manifest.json',
+    JSON.stringify({
+      android: { version: '2.0.0', file: 'Vonky-android-2.0.0.apk', sha256: sum('b') },
+      'android-armeabi-v7a': { version: '2.0.0', file: 'Vonky-android-armeabi-v7a-2.0.0.apk', sha256: sum('c') },
+      macos: { version: '2.0.0', file: 'Vonky-macos-2.0.0.zip', sha256: sum('d') },
+    }),
+  );
+  const chip = async (abi) => (await fetch(`${api}/releases/latest?platform=android&abi=${abi}`)).json();
+  // An app from before chips existed asks with none, and still gets 64-bit.
+  const old = await latest('android');
+  assert.equal(old.url, '/releases/file/Vonky-android-2.0.0.apk');
+  assert.equal(old.sha256, sum('b'));
+  assert.deepEqual(await chip('arm64-v8a'), old);
+  const small = await chip('armeabi-v7a');
+  assert.equal(small.url, '/releases/file/Vonky-android-armeabi-v7a-2.0.0.apk');
+  assert.equal(small.sha256, sum('c'));
+  // A chip we publish nothing for is never handed another chip's package.
+  assert.equal((await chip('x86_64')).version, null);
+  assert.equal((await chip('__proto__')).version, null);
+  assert.equal((await chip('')).version, null);
+  // The chip only matters on Android.
+  assert.equal((await (await fetch(`${api}/releases/latest?platform=macos&abi=armeabi-v7a`)).json()).sha256, sum('d'));
+  assert.equal((await fetch(`${api}/releases/latest?platform=android-armeabi-v7a`)).status, 400);
+});
