@@ -24,6 +24,7 @@ import java.io.FileOutputStream
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        Updater(this).listen(flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "vonky/paper")
             .setMethodCallHandler { call, result ->
                 if (call.method == "open") {

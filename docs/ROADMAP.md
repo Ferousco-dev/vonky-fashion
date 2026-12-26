@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 24 December 2026.
+Updated 26 December 2026.
 
 ## Done
 - Website kept on the `web` branch.
@@ -32,6 +32,7 @@ Updated 24 December 2026.
 - Profile photo and name follow the account. Desktop customers, customer page, People table, Lumo look.
 - Photos on Windows, Android and Mac are tidied by the app itself (`lib/data/tidy_photo.dart`): turned upright, made smaller, and saved without the place they were taken. Not yet seen in a built app.
 - Desktop keys (`lib/features/home/home_keys.dart`), Esc, table widths and the Windows window size are fixed and tested. Not yet seen in a built app.
+- Android updates inside the app (`lib/data/self_update.dart`, `android_install.dart`, `Updater.kt`), and a package for 32-bit phones (`?abi=` on `/releases/latest`). Tested in Dart and on the server; the Kotlin and the real installer have not been tried on a phone.
 
 ## Now
 - Deploys from GitHub are on: a change to `main` under `api/` or `app/` deploys the server and the browser app.
@@ -68,6 +69,7 @@ Updated 24 December 2026.
 - Changing the icon on the home screen to a picture the admin uploads. The logo inside the app can change; the home screen icon is fixed when the app is built.
 
 ## Known gaps
+- The download page has one Android button, which is the 64-bit package. A 32-bit phone can update inside the app but has no button for its first install yet. The owner decides how the page should offer it.
 
 - Browser app: the sign-in token is kept in the browser's storage (IndexedDB), not in an `HttpOnly` cookie, and the app pages have no Content Security Policy yet. A script injected into the page could read the token. To fix: cookie sessions for the browser app.
 - Browser app: first open downloads about 4.2 MB. Safari may clear its saved data after weeks unused; work is safe on the account but the person signs in again.

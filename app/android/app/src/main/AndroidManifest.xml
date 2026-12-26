@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Lets Vonky hand its own update to Android's installer. The person
+         still allows it once in Settings and taps Install each time. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application
         android:label="Vonky"
         android:allowBackup="false"
@@ -28,7 +31,8 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Lends a receipt picture to the share sheet, for reading only. -->
+        <!-- Lends a receipt picture to the share sheet, and a checked update
+             to Android's installer. Both for reading only. -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.receipts"

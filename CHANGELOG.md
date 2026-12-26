@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Android updates inside the app. Tap the update row on the You page: it downloads with a percentage, checks the file is the published one, and opens Android's installer. You tap Install once. The first time, Android asks you to allow Vonky to install apps. If anything fails it opens the download page, as before.
+- 32-bit Android phones get their own package. The phone tells the server which chip it has. Apps already installed are not affected: a request with no chip still gets the 64-bit file.
 - On Windows, a receipt can be printed or shared, and web links open in the browser. Before, all three said "Could not open that."
 - Desktop: Ctrl+N (Cmd+N on a Mac) adds a cloth and Ctrl+F searches, on Customers and on Cloths, wherever the typing cursor is. Before, they did nothing until you had clicked in the right place.
 - Desktop: Esc closes the receipt, the history and an opened cloth. What you typed is kept.

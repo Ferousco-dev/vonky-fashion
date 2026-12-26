@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/app_version.dart';
 import 'account.dart';
+import 'android_install.dart';
 import 'self_update.dart';
 
 /// A newer version of the app, and the page or package to get it from.
@@ -47,6 +48,7 @@ class Updates {
   void start() {
     // A browser always loads the newest version by itself.
     if (kIsWeb) return;
+    unawaited(install.tidy());
     unawaited(check());
     _again ??= Timer.periodic(const Duration(hours: 6), (_) => check());
   }
@@ -55,10 +57,16 @@ class Updates {
 
   Future<void> check() async {
     try {
+      final platform = defaultTargetPlatform.name.toLowerCase();
+      // An Android phone says which chip it has, to get the package that fits.
+      final chip = defaultTargetPlatform == TargetPlatform.android
+          ? await AndroidStep.chip()
+          : null;
       final reply = await account.client
           .get(
-            account.base.resolve(
-              '/releases/latest?platform=${defaultTargetPlatform.name.toLowerCase()}',
+            account.base.replace(
+              path: '/releases/latest',
+              queryParameters: {'platform': platform, 'abi': ?chip},
             ),
           )
           .timeout(const Duration(seconds: 20));

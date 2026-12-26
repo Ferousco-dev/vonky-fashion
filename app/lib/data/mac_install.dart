@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'install_step.dart';
+
 /// Puts a downloaded Vonky in place of the one that is running. Nothing is
 /// swapped until the running app has closed, and nothing at all unless the
 /// package is exactly the one the server described.
@@ -88,4 +90,42 @@ rm -rf "$4"
     fresh.path,
     work.path,
   ], mode: ProcessStartMode.detached);
+}
+
+/// The Mac's step: unpack beside the running app, swap once it has closed.
+class MacStep implements InstallStep {
+  MacStep(this.app);
+
+  final Directory app;
+  Directory? _work;
+
+  @override
+  String get fileName => 'package.zip';
+
+  @override
+  bool get again => false;
+
+  @override
+  Future<Directory> folder() async => _work = MacInstall.workFolder(app);
+
+  @override
+  Future<Installed> install(File package, String sha256) async {
+    final work = package.parent;
+    final fresh = await MacInstall.unpack(package, sha256, work);
+    package.deleteSync();
+    await MacInstall.swapOnClose(
+      app: app,
+      fresh: fresh,
+      work: work,
+      appPid: pid,
+    );
+    return Installed.ready;
+  }
+
+  @override
+  Future<void> clear() async {
+    final work = _work;
+    _work = null;
+    if (work != null && work.existsSync()) work.deleteSync(recursive: true);
+  }
 }
