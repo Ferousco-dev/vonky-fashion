@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On Windows, a receipt can be printed or shared, and web links open in the browser. Before, all three said "Could not open that."
+
 ## 0.2.1 (24 December 2026)
 
 - Photos added on Windows, Android and Mac no longer carry the place they were taken. On Windows and Mac they are also made smaller before they are kept, as on the phones: before, they were kept and sent at full size. A picture file that cannot be opened now says so.
