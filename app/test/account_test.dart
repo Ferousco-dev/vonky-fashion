@@ -26,6 +26,9 @@ class Server {
   bool removed = false;
   final seen = <String>[];
 
+  /// The newest version on the download page.
+  String latest = '0.0.1';
+
   http.Client get client => MockClient((request) async {
     if (down) throw const SocketException('down');
     seen.add('${request.method} ${request.url.path}');
@@ -55,6 +58,8 @@ class Server {
         reply = ended
             ? {'ok': false, 'error': 'signed_out', 'message': 'Sign in again.'}
             : {'ok': true, ...me};
+      case '/releases/latest':
+        reply = {'ok': true, 'version': latest, 'url': '/releases/file/a'};
       case '/sync/pull':
         reply = {'ok': true, 'ops': <Object>[], 'next': 0, 'more': false};
       case '/sync/push':
@@ -134,6 +139,26 @@ void main() {
     await account.signIn('ada@example.test', 'right-password');
     expect(ledger.waitingCount, greaterThan(0));
   });
+
+  test(
+    'a drag down reads the work, your permissions and the newest app',
+    () async {
+      server.perms = ['see_sizes', 'see_receipts'];
+      await account.signIn('ada@example.test', 'right-password');
+      expect(account.me!.can('see_receipts'), isTrue);
+      // The admin takes receipts away, and a new version comes out.
+      server
+        ..perms = ['see_sizes']
+        ..latest = '99.0.0'
+        ..seen.clear();
+      await session.refresh();
+      expect(server.seen, contains('GET /sync/pull'));
+      expect(server.seen, contains('GET /me'));
+      expect(server.seen, contains('GET /releases/latest'));
+      expect(account.me!.can('see_receipts'), isFalse);
+      expect(session.updates.available.value?.version, '99.0.0');
+    },
+  );
 
   test('logging out clears the device but keeps the theme', () async {
     await account.signIn('ada@example.test', 'right-password');

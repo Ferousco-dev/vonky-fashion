@@ -32,6 +32,7 @@ Updated 26 December 2026.
 - Profile photo and name follow the account. Desktop customers, customer page, People table, Lumo look.
 - Photos on Windows, Android and Mac are tidied by the app itself (`lib/data/tidy_photo.dart`): turned upright, made smaller, and saved without the place they were taken. Not yet seen in a built app.
 - Desktop keys (`lib/features/home/home_keys.dart`), Esc, table widths and the Windows window size are fixed and tested. Not yet seen in a built app.
+- Drag down to refresh on the phone's Cloths and You pages (`lib/app/pull_refresh.dart`, `Session.refresh`), and pages that close when their permission is removed (`lib/app/while_allowed.dart`, used by the receipt). Tested; not yet tried on a real phone.
 - Android updates inside the app (`lib/data/self_update.dart`, `android_install.dart`, `Updater.kt`), and a package for 32-bit phones (`?abi=` on `/releases/latest`). Tested in Dart and on the server; the Kotlin and the real installer have not been tried on a phone.
 
 ## Now

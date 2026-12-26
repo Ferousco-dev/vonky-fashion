@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import '../../app/scope.dart';
+import '../../app/while_allowed.dart';
 import '../../core/layout/wide.dart';
 import '../../data/models.dart';
 import '../../data/receipt.dart';
@@ -13,7 +14,11 @@ Future<void> showReceipt(BuildContext context, Piece piece, {Receipt? view}) =>
     Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
         barrierDismissible: desktop,
-        pageBuilder: (_, _, _) => ReceiptScreen(piece: piece, view: view),
+        // Closes by itself if the admin takes receipts away meanwhile.
+        pageBuilder: (_, _, _) => WhileAllowed(
+          may: (scope) => scope.can('receipts') || scope.can('see_receipts'),
+          child: ReceiptScreen(piece: piece, view: view),
+        ),
         transitionsBuilder: (_, a, _, child) =>
             FadeTransition(opacity: a, child: child),
       ),

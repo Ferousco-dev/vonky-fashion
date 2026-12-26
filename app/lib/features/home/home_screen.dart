@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../app/pull_refresh.dart';
 import '../../app/scope.dart';
 import '../../core/brand/colors.dart';
 import '../../core/layout/wide.dart';
@@ -85,51 +86,55 @@ class _HomeScreenState extends State<HomeScreen> {
         return HomeKeys(
           onNew: AppScope.of(context).can('add_cloths') ? _add : null,
           onSearch: _searchFocus.requestFocus,
-          child: CustomScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            slivers: [
-              SliverToBoxAdapter(child: SizedBox(height: pad.top + 12)),
-              SliverToBoxAdapter(child: _title()),
-              if (all.isEmpty)
-                _nothing(context)
-              else ...[
-                SliverToBoxAdapter(
-                  child: SearchBox(
-                    controller: _search,
-                    focus: _searchFocus,
-                    onChanged: () => setState(() {}),
-                  ),
-                ),
-                if (shown.isEmpty)
+          child: PullRefresh(
+            onRefresh: AppScope.of(context).session?.refresh,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              slivers: [
+                SliverToBoxAdapter(child: SizedBox(height: pad.top + 12)),
+                SliverToBoxAdapter(child: _title()),
+                if (all.isEmpty)
+                  _nothing(context)
+                else ...[
                   SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Text(
-                        'Nothing matches that.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          color: VonkyColors.muted,
+                    child: SearchBox(
+                      controller: _search,
+                      focus: _searchFocus,
+                      onChanged: () => setState(() {}),
+                    ),
+                  ),
+                  if (shown.isEmpty)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Text(
+                          'Nothing matches that.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            color: VonkyColors.muted,
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    PieceGrid(
+                      count: shown.length,
+                      idOf: (i) => shown[i].id,
+                      tile: (context, i) => MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: PieceTile(
+                          piece: shown[i],
+                          onTap: (from) =>
+                              openPiece(context, shown[i].id, from: from),
                         ),
                       ),
                     ),
-                  )
-                else
-                  PieceGrid(
-                    count: shown.length,
-                    idOf: (i) => shown[i].id,
-                    tile: (context, i) => MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: PieceTile(
-                        piece: shown[i],
-                        onTap: (from) =>
-                            openPiece(context, shown[i].id, from: from),
-                      ),
-                    ),
-                  ),
+                ],
+                SliverToBoxAdapter(child: SizedBox(height: pad.bottom + 110)),
               ],
-              SliverToBoxAdapter(child: SizedBox(height: pad.bottom + 110)),
-            ],
+            ),
           ),
         );
       },

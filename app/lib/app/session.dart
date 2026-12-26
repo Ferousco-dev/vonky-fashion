@@ -95,6 +95,15 @@ class Session {
     unawaited(account.refresh());
   }
 
+  /// Reads everything again now: the team's work, what you may do, and
+  /// whether a newer app is out. For a drag down on a phone.
+  Future<void> refresh() => Future.wait<void>([
+    runner.value?.now() ?? Future.value(),
+    account.refresh(),
+    // A browser always loads the newest version by itself.
+    if (!kIsWeb) updates.check(),
+  ]);
+
   void dispose() {
     account.changed.removeListener(_follow);
     updates.dispose();

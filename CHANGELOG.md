@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On a phone, drag the Cloths or You page down to refresh now: it sends and reads the team's work, reads what you may do, and checks for a newer app. Before, another phone's change could take up to two minutes to show.
+- An open receipt closes by itself when the admin takes receipts away from you.
 - Android updates inside the app. Tap the update row on the You page: it downloads with a percentage, checks the file is the published one, and opens Android's installer. You tap Install once. The first time, Android asks you to allow Vonky to install apps. If anything fails it opens the download page, as before.
 - 32-bit Android phones get their own package. The phone tells the server which chip it has. Apps already installed are not affected: a request with no chip still gets the 64-bit file.
 - On Windows, a receipt can be printed or shared, and web links open in the browser. Before, all three said "Could not open that."

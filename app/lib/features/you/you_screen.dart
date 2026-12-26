@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import '../../app/pull_refresh.dart';
 import '../../app/scope.dart';
 import '../../app/tabs.dart';
 import '../../core/format/numbers.dart';
@@ -99,27 +100,31 @@ class YouScreen extends StatelessWidget {
           if (isWide(context) && desktop) {
             return DeskProfile(line: line, groups: groups);
           }
-          return Narrow(
-            child: ListView(
-              padding: const EdgeInsets.only(bottom: 120),
-              children: [
-                // Drawn again whenever the profile changes.
-                ProfileHead(
-                  key: ValueKey(changes),
-                  line: line,
-                  onTap: () => showEditProfile(context),
-                ),
-                InfoGroup(
-                  rows: [
-                    InfoRow(
-                      leading: const RowIcon(CupertinoIcons.pencil),
-                      label: 'Edit profile',
-                      onTap: () => showEditProfile(context),
-                    ),
-                  ],
-                ),
-                ...groups,
-              ],
+          return PullRefresh(
+            onRefresh: AppScope.of(context).session?.refresh,
+            child: Narrow(
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(bottom: 120),
+                children: [
+                  // Drawn again whenever the profile changes.
+                  ProfileHead(
+                    key: ValueKey(changes),
+                    line: line,
+                    onTap: () => showEditProfile(context),
+                  ),
+                  InfoGroup(
+                    rows: [
+                      InfoRow(
+                        leading: const RowIcon(CupertinoIcons.pencil),
+                        label: 'Edit profile',
+                        onTap: () => showEditProfile(context),
+                      ),
+                    ],
+                  ),
+                  ...groups,
+                ],
+              ),
             ),
           );
         },
