@@ -10,10 +10,12 @@ String whatChanged(Version version, Version? parent) {
   }
   final notes = <String>[];
   version.values.forEach((part, value) {
-    final before = parent.values[part];
+    final old = parent.values[part];
+    // Compared as lengths: 40 in and 101.6 cm are no change.
+    final before = old == null ? null : toUnit(old, parent.unit, version.unit);
     if (before == null) {
       notes.add('${partLabel(part)} added');
-    } else if (before != value) {
+    } else if ((before - value).abs() > 0.005) {
       notes.add('${partLabel(part)} ${size(before)} to ${size(value)}');
     }
   });

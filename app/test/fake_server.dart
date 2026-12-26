@@ -23,6 +23,9 @@ class FakeServer implements SyncApi {
   final photos = <String, Uint8List>{};
   int photoPuts = 0;
 
+  /// Runs once while a read is on its way back, as the network would allow.
+  void Function()? duringPull;
+
   @override
   Future<void> putPhoto(String id, Uint8List bytes) async {
     if (offline) throw const ApiProblem('offline');
@@ -74,6 +77,9 @@ class FakeServer implements SyncApi {
     if (offline) throw const ApiProblem('offline');
     final rest = ledger.where((op) => op.seq! > after).toList();
     final page = rest.take(pageSize).toList();
+    final meanwhile = duringPull;
+    duringPull = null;
+    meanwhile?.call();
     return PullPage(
       page,
       page.isEmpty ? after : page.last.seq!,

@@ -56,7 +56,14 @@ class EditSession extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Switches between inches and centimetres. The sizes already typed are
+  /// the same lengths afterwards: 40 in becomes 101.6 cm.
   void setUnit(String picked) {
+    if (picked == unit) return;
+    for (final box in boxes.values) {
+      final value = readSize(box.text);
+      if (value != null) box.text = size(toUnit(value, unit, picked));
+    }
     unit = picked;
     changed();
   }

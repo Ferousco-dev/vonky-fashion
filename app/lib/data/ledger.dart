@@ -23,6 +23,10 @@ class Ledger {
   /// Goes up after every change, so screens know to read again.
   final revision = ValueNotifier<int>(0);
 
+  /// Goes up each time this device's copy is thrown away to be read again.
+  /// A reply asked for before that no longer says how far we have read.
+  int restarts = 0;
+
   static String newId() => _uuid.v4();
 
   late final String deviceId =

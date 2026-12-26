@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.2 (26 December 2026)
+
+- Fixed: after the admin changed a worker's permissions, the worker's app could go empty and stay empty, even after closing and opening it. The phone throws its copy away to read it again, and a sync that was already on its way then marked the empty copy as up to date. That late reply is now ignored and the work is read again. A phone already left empty reads everything again once, the first time this version opens.
+- Switching between inches and centimetres now converts the sizes: 40 in becomes 101.6 cm. Before, the number stayed the same and only the unit changed. The history says "now in centimetres" and no longer lists every part as changed.
 - On a phone, drag the Cloths or You page down to refresh now: it sends and reads the team's work, reads what you may do, and checks for a newer app. Before, another phone's change could take up to two minutes to show.
 - An open receipt closes by itself when the admin takes receipts away from you.
 - Android updates inside the app. Tap the update row on the You page: it downloads with a percentage, checks the file is the published one, and opens Android's installer. You tap Install once. The first time, Android asks you to allow Vonky to install apps. If anything fails it opens the download page, as before.

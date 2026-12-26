@@ -63,6 +63,9 @@ class Session {
     }
     if (_runningFor == token + shop) return;
     _stop();
+    // Once: a phone an older version left empty reads its team's work again.
+    if (bound == shop && prefs.read('fix.reread') == null) ledger.resync();
+    prefs.write('fix.reread', '1');
     if (bound == null) {
       // Work done before joining goes up to the shop.
       ledger.sendAllAgain();

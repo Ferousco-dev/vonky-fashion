@@ -52,7 +52,11 @@ class Sync {
         }
       }
       for (;;) {
+        final before = ledger.restarts;
         final page = await api.pull(ledger.cursor);
+        // The copy was thrown away while this was on its way (permissions
+        // changed): the reply is from before, so ask again from the start.
+        if (ledger.restarts != before) continue;
         ledger.receive(page.ops, page.next);
         if (!page.more) break;
       }
