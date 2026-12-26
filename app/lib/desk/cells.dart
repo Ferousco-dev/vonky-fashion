@@ -3,14 +3,25 @@ import 'package:flutter/widgets.dart';
 import '../core/brand/colors.dart';
 import 'hover.dart';
 
-/// One column's share of a table row.
-Widget tableCell(Widget child, int flex, {bool right = false}) => Expanded(
-  flex: flex,
-  child: Align(
+/// One column of a table row: [width] wide, or a share of what is left.
+Widget tableCell(Widget child, {double? width, bool right = false}) {
+  final cell = Align(
     alignment: right ? Alignment.centerRight : Alignment.centerLeft,
     child: child,
-  ),
-);
+  );
+  return width == null
+      ? Expanded(child: cell)
+      : SizedBox(width: width, child: cell);
+}
+
+/// Wide enough for "Yesterday 09:30", the longest date a table shows.
+const dateWidth = 116.0;
+
+/// Wide enough for a price in the millions, and its heading.
+const moneyWidth = 100.0;
+
+/// The least a name needs before other columns make room for it.
+const nameWidth = 110.0;
 
 /// A line of text in a table, cut short if it does not fit.
 Widget tableText(String text, {bool strong = false, bool quiet = false}) =>
@@ -31,8 +42,8 @@ Widget tableText(String text, {bool strong = false, bool quiet = false}) =>
 /// A heading you click to sort by. The one in use is dark, with an arrow.
 Widget sortHead(
   String id,
-  String label,
-  int flex, {
+  String label, {
+  double? width,
   required String by,
   required bool up,
   required ValueChanged<String> onSort,
@@ -45,6 +56,8 @@ Widget sortHead(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: Text(
         by == id ? '$label ${up ? '\u2191' : '\u2193'}' : label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
@@ -53,7 +66,7 @@ Widget sortHead(
       ),
     ),
   ),
-  flex,
+  width: width,
   right: right,
 );
 

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/tabs.dart';
 import '../../core/brand/colors.dart';
 import '../../core/layout/wide.dart';
+import '../create/new_piece_sheet.dart';
 import 'piece_screen.dart';
 
 /// Opens a cloth. On a phone its photo grows from where it was tapped to
@@ -57,4 +58,11 @@ class _SidePanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Asks for a new cloth, then opens it.
+Future<void> addPiece(BuildContext context) async {
+  final id = await showNewPiece(context);
+  // Straight to the sizes, with the form already open.
+  if (id != null && context.mounted) openPiece(context, id, edit: true);
 }
