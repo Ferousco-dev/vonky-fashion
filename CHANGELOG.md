@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On a phone, drag the Cloths or You page down to refresh now: it sends and reads the team's work, reads what you may do, and checks for a newer app. Before, another phone's change could take up to two minutes to show.
+- An open receipt closes by itself when the admin takes receipts away from you.
 - On Windows, a receipt can be printed or shared, and web links open in the browser. Before, all three said "Could not open that."
 - Desktop: Ctrl+N (Cmd+N on a Mac) adds a cloth and Ctrl+F searches, on Customers and on Cloths, wherever the typing cursor is. Before, they did nothing until you had clicked in the right place.
 - Desktop: Esc closes the receipt, the history and an opened cloth. What you typed is kept.

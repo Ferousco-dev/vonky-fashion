@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 24 December 2026.
+Updated 26 December 2026.
 
 ## Done
 - Website kept on the `web` branch.
@@ -32,6 +32,7 @@ Updated 24 December 2026.
 - Profile photo and name follow the account. Desktop customers, customer page, People table, Lumo look.
 - Photos on Windows, Android and Mac are tidied by the app itself (`lib/data/tidy_photo.dart`): turned upright, made smaller, and saved without the place they were taken. Not yet seen in a built app.
 - Desktop keys (`lib/features/home/home_keys.dart`), Esc, table widths and the Windows window size are fixed and tested. Not yet seen in a built app.
+- Drag down to refresh on the phone's Cloths and You pages (`lib/app/pull_refresh.dart`, `Session.refresh`), and pages that close when their permission is removed (`lib/app/while_allowed.dart`, used by the receipt). Tested; not yet tried on a real phone.
 
 ## Now
 - Deploys from GitHub are on: a change to `main` under `api/` or `app/` deploys the server and the browser app.
