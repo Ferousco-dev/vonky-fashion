@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 
 import '../app/scope.dart';
@@ -11,6 +13,11 @@ import 'customer_bits.dart';
 import 'customer_head.dart';
 import 'receipt_wall.dart';
 import 'sort.dart';
+
+/// The cloths take half of a page [wide], or more when their columns need
+/// it and the receipts beside them still have room.
+double _tableWidth(double wide) =>
+    max((wide - 16) / 2, (wide - 246).clamp(400, 492));
 
 /// Everything about one customer: who they are, their cloths and sizes,
 /// and the receipts made for them.
@@ -61,51 +68,55 @@ class _CustomerPageState extends State<CustomerPage> {
             ),
             const SizedBox(height: 18),
             Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: deskCard(
-                      'Cloths',
-                      ClothTable(
-                        rows: cloths,
-                        by: _by,
-                        up: _up,
-                        onSort: (column) => setState(() {
-                          _up = _by == column ? !_up : true;
-                          _by = column;
-                        }),
-                        prices: scope.can('amounts'),
-                        receipts: scope.can('see_receipts')
-                            ? store.withReceipt()
-                            : null,
-                        onOpen: (piece) => openPiece(context, piece.id),
+              child: LayoutBuilder(
+                builder: (context, box) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: scope.can('see_receipts')
+                          ? _tableWidth(box.maxWidth)
+                          : box.maxWidth,
+                      child: deskCard(
+                        'Cloths',
+                        ClothTable(
+                          rows: cloths,
+                          by: _by,
+                          up: _up,
+                          onSort: (column) => setState(() {
+                            _up = _by == column ? !_up : true;
+                            _by = column;
+                          }),
+                          prices: scope.can('amounts'),
+                          receipts: scope.can('see_receipts')
+                              ? store.withReceipt()
+                              : null,
+                          onOpen: (piece) => openPiece(context, piece.id),
+                        ),
                       ),
                     ),
-                  ),
-                  if (scope.can('see_receipts')) ...[
-                    const SizedBox(width: 16),
-                    Expanded(
-                      flex: 3,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(6, 16, 0, 10),
-                            child: tableText('Receipts', strong: true),
-                          ),
-                          Expanded(
-                            child: ReceiptWall(
-                              rows: receipts,
-                              onOpen: (row) => showReceipt(context, row.piece),
+                    if (scope.can('see_receipts')) ...[
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(6, 16, 0, 10),
+                              child: tableText('Receipts', strong: true),
                             ),
-                          ),
-                        ],
+                            Expanded(
+                              child: ReceiptWall(
+                                rows: receipts,
+                                onOpen: (row) =>
+                                    showReceipt(context, row.piece),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],

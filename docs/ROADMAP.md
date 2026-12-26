@@ -31,6 +31,7 @@ Updated 24 December 2026.
 - Windows prints and shares receipts through its own windows, and opens web links (`windows/runner/paper.cpp`). Tried in a small test program, not yet in a built app.
 - Profile photo and name follow the account. Desktop customers, customer page, People table, Lumo look.
 - Photos on Windows, Android and Mac are tidied by the app itself (`lib/data/tidy_photo.dart`): turned upright, made smaller, and saved without the place they were taken. Not yet seen in a built app.
+- Desktop keys (`lib/features/home/home_keys.dart`), Esc, table widths and the Windows window size are fixed and tested. Not yet seen in a built app.
 
 ## Now
 - Deploys from GitHub are on: a change to `main` under `api/` or `app/` deploys the server and the browser app.

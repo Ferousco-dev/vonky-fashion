@@ -76,11 +76,6 @@ class _ReceiptScreenState extends State<ReceiptScreen>
     }
   }
 
-  void _close() {
-    _keep();
-    Navigator.of(context).pop();
-  }
-
   Future<void> _send({required bool share}) async {
     FocusManager.instance.primaryFocus?.unfocus();
     _keep();
@@ -100,49 +95,53 @@ class _ReceiptScreenState extends State<ReceiptScreen>
     final form = _form!;
     final pad = MediaQuery.paddingOf(context);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    return ColoredBox(
-      color: VonkyColors.group,
-      child: Padding(
-        padding: EdgeInsets.only(top: pad.top + 8, bottom: keyboard),
-        child: Column(
-          children: [
-            ReceiptBar(
-              onClose: _close,
-              onEarlier: form.locked
-                  ? null
-                  : earlierVersions(context, widget.piece),
-              onShare: () => _send(share: true),
-              onPrint: () => _send(share: false),
-            ),
-            Expanded(
-              child: ClipRect(
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.only(bottom: pad.bottom + 32),
-                  child: Center(
-                    child: AnimatedBuilder(
-                      animation: _out,
-                      builder: (context, child) => FractionalTranslation(
-                        translation: Offset(
-                          0,
-                          Curves.easeOutCubic.transform(_out.value) - 1,
+    return PopScope<void>(
+      // However it closes: the X, Esc or the phone's back button.
+      onPopInvokedWithResult: (closed, _) => closed ? _keep() : null,
+      child: ColoredBox(
+        color: VonkyColors.group,
+        child: Padding(
+          padding: EdgeInsets.only(top: pad.top + 8, bottom: keyboard),
+          child: Column(
+            children: [
+              ReceiptBar(
+                onClose: Navigator.of(context).pop,
+                onEarlier: form.locked
+                    ? null
+                    : earlierVersions(context, widget.piece),
+                onShare: () => _send(share: true),
+                onPrint: () => _send(share: false),
+              ),
+              Expanded(
+                child: ClipRect(
+                  child: SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.only(bottom: pad.bottom + 32),
+                    child: Center(
+                      child: AnimatedBuilder(
+                        animation: _out,
+                        builder: (context, child) => FractionalTranslation(
+                          translation: Offset(
+                            0,
+                            Curves.easeOutCubic.transform(_out.value) - 1,
+                          ),
+                          child: child,
                         ),
-                        child: child,
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: RepaintBoundary(
-                          key: _paper,
-                          child: ReceiptPaper(form: form),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: RepaintBoundary(
+                            key: _paper,
+                            child: ReceiptPaper(form: form),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
