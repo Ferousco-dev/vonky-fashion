@@ -23,6 +23,7 @@ The rules for everyone who works on this project: people and coding agents alike
 - **DATA-6** A photo is stored once under its id and never replaced.
 - **DATA-7** A photo is written to the device first and sent later. A photo the server refuses (too big, wrong type) is marked refused and never blocks the rest of the queue.
 - **DATA-8** A draft is not a version. Leaving the editor with nothing changed adds no version; with changes it adds exactly one.
+- **DATA-11** Changing the unit converts the sizes on the form (`toUnit`, to two decimals) and saving makes a new version, as always. Versions are compared as lengths, so a change of unit alone shows as that and nothing else.
 - **DATA-9** Smart fill reads the device only: parts from the last cloth of the same kind, else the built-in rules in `measure/parts.dart`, else the standard parts. It works offline and needs no model.
 - **DATA-10** Your profile (name, photo, cover) and settings live on the device in `Prefs` until sign-in exists. A picture that is replaced has its file deleted. An empty name is never saved.
 
@@ -93,6 +94,7 @@ The rules for everyone who works on this project: people and coding agents alike
 - **ROLE-3** A change the server refuses is undone on the phone and the person is
   told. When permissions change, the phone throws away its copy of the team's
   work and reads it again, keeping what has not been sent.
+- **ROLE-5** Each time the phone throws its copy away it counts it (`Ledger.restarts`). A reply from the server that was asked for before that is dropped, never used to say how far the phone has read. Anything new that empties the copy raises the count too.
 - **ROLE-4** One team's work never shows in another. Every row on the server
   carries its team's id, and the phone clears its copy when you switch. Switching
   is refused while work is unsent.

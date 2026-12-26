@@ -13,6 +13,7 @@ extension LedgerReset on Ledger {
       db.execute('UPDATE photos SET uploaded = 0 WHERE uploaded = 1');
       db.execute("UPDATE meta SET value = '0' WHERE key = 'cursor'");
     });
+    restarts++;
     revision.value++;
   }
 
@@ -38,6 +39,7 @@ extension LedgerReset on Ledger {
         applyOp(db, Op.fromRow(row), mine: true);
       }
     });
+    restarts++;
     revision.value++;
   }
 
@@ -61,6 +63,7 @@ extension LedgerReset on Ledger {
       }
       db.execute("UPDATE meta SET value = '0' WHERE key = 'cursor'");
     });
+    restarts++;
     revision.value++;
     return photos;
   }

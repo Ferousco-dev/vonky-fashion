@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vonky_measure/data/ledger.dart';
+import 'package:vonky_measure/data/ledger_reset.dart';
 import 'package:vonky_measure/data/local_db.dart';
 import 'package:vonky_measure/data/models.dart';
 import 'package:vonky_measure/data/photo_disk.dart';
@@ -201,5 +202,22 @@ void main() {
     await Future.wait([phone.sync.run(), phone.sync.run(), phone.sync.run()]);
     expect(server.ledger, hasLength(2));
     expect((server.pushes, server.photoPuts), (1, 1));
+  });
+
+  test('a copy thrown away while a read is on its way is read again', () async {
+    final server = FakeServer();
+    final admin = Device(server);
+    final worker = Device(server);
+    admin.snap('Ada');
+    await admin.sync.run();
+    await worker.sync.run();
+    expect(worker.store.pieces(), hasLength(1));
+
+    // The admin changes what the worker may see. The worker's phone hears
+    // of it in the middle of a sync, and starts its copy again.
+    server.duringPull = worker.store.ledger.resync;
+    expect(await worker.sync.run(), SyncState.idle);
+    expect(worker.store.pieces(), hasLength(1), reason: 'not left empty');
+    expect(worker.store.ledger.cursor, server.ledger.length);
   });
 }

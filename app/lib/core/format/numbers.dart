@@ -38,3 +38,11 @@ int? readMoney(String text) {
 
 /// Digits with commas, no sign: 25,000.
 String grouped(int value) => money(value).substring(1);
+
+/// The same length in another unit ('in' or 'cm'), to two decimals: 40 in
+/// is 101.6 cm, and 101.6 cm is 40 in again.
+double toUnit(double value, String from, String to) {
+  if (from == to) return value;
+  final moved = to == 'cm' ? value * 2.54 : value / 2.54;
+  return (moved * 100).round() / 100;
+}
