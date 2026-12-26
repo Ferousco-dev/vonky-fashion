@@ -3,6 +3,8 @@ import 'package:flutter/cupertino.dart';
 import '../app/scope.dart';
 import '../core/brand/colors.dart';
 import '../data/customers.dart';
+import '../features/home/home_keys.dart';
+import '../features/piece/piece_route.dart';
 import 'customer_page.dart';
 import 'customer_table.dart';
 import 'sort.dart';
@@ -18,6 +20,7 @@ class CustomersPage extends StatefulWidget {
 
 class _CustomersPageState extends State<CustomersPage> {
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   String _by = 'name';
   bool _up = true;
 
@@ -27,6 +30,7 @@ class _CustomersPageState extends State<CustomersPage> {
   @override
   void dispose() {
     _search.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -78,14 +82,21 @@ class _CustomersPageState extends State<CustomersPage> {
                   const Spacer(),
                   SizedBox(
                     width: 260,
-                    child: CupertinoSearchTextField(
-                      controller: _search,
-                      placeholder: 'Search',
-                      onChanged: (_) => setState(() {}),
-                      style: TextStyle(
-                        fontFamily: 'Satoshi',
-                        fontSize: 14,
-                        color: VonkyColors.ink,
+                    child: HomeKeys(
+                      onNew: scope.can('add_cloths')
+                          ? () => addPiece(context)
+                          : null,
+                      onSearch: _searchFocus.requestFocus,
+                      child: CupertinoSearchTextField(
+                        controller: _search,
+                        focusNode: _searchFocus,
+                        placeholder: 'Search',
+                        onChanged: (_) => setState(() {}),
+                        style: TextStyle(
+                          fontFamily: 'Satoshi',
+                          fontSize: 14,
+                          color: VonkyColors.ink,
+                        ),
                       ),
                     ),
                   ),

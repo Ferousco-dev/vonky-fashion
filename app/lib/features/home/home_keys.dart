@@ -1,15 +1,17 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/brand/colors.dart';
 import '../../core/brand/radii.dart';
 
-/// Keyboard shortcuts on the cloths page: Cmd or Ctrl with N for a new
-/// cloth, with F to search.
-class HomeKeys extends StatelessWidget {
+/// Keyboard shortcuts for a page of cloths or customers: Ctrl (Cmd on a
+/// Mac) with N for a new cloth, with F to search. They work wherever the
+/// typing cursor is, but only while this page is the one showing.
+class HomeKeys extends StatefulWidget {
   const HomeKeys({
     super.key,
-    required this.onNew,
+    this.onNew,
     required this.onSearch,
     required this.child,
   });
@@ -20,17 +22,55 @@ class HomeKeys extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => CallbackShortcuts(
-    bindings: {
-      for (final (meta, control) in [(true, false), (false, true)]) ...{
-        SingleActivator(LogicalKeyboardKey.keyN, meta: meta, control: control):
-            ?onNew,
-        SingleActivator(LogicalKeyboardKey.keyF, meta: meta, control: control):
-            onSearch,
-      },
-    },
-    child: Focus(autofocus: true, child: child),
-  );
+  State<HomeKeys> createState() => _HomeKeysState();
+}
+
+class _HomeKeysState extends State<HomeKeys> {
+  ModalRoute<Object?>? _route;
+  bool _showing = true;
+
+  @override
+  void initState() {
+    super.initState();
+    HardwareKeyboard.instance.addHandler(_press);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+    _showing = Visibility.of(context);
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_press);
+    super.dispose();
+  }
+
+  bool _press(KeyEvent event) {
+    if (!_showing || !(_route?.isCurrent ?? true)) return false;
+    final apple = {
+      TargetPlatform.macOS,
+      TargetPlatform.iOS,
+    }.contains(defaultTargetPlatform);
+    bool pressed(LogicalKeyboardKey key) => SingleActivator(
+      key,
+      meta: apple,
+      control: !apple,
+      includeRepeats: false,
+    ).accepts(event, HardwareKeyboard.instance);
+    final act = pressed(LogicalKeyboardKey.keyN)
+        ? widget.onNew
+        : pressed(LogicalKeyboardKey.keyF)
+        ? widget.onSearch
+        : null;
+    act?.call();
+    return act != null;
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The search box above the cloths.
